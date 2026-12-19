@@ -3,7 +3,7 @@
 # delete student records. Data is saved in students.json so it
 # stays after the program closes.
 #
-# Author: Abu Sufian - CSE Student, United International University
+# Author: Abu Sufian - CSE Student | Open Learner
 
 import json
 import os
