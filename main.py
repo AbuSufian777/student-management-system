@@ -6,6 +6,7 @@
 # Author: Abu Sufian - CSE Student | Open Learner
 
 import json
+import math
 import os
 
 DATA_FILE = "students.json"
@@ -16,8 +17,17 @@ def load_students():
     # yet (first run), return an empty list.
     if not os.path.exists(DATA_FILE):
         return []
-    with open(DATA_FILE, "r") as file:
-        return json.load(file)
+    try:
+        with open(DATA_FILE, "r") as file:
+            students = json.load(file)
+    except (json.JSONDecodeError, OSError):
+        print("Saved student data could not be read. Starting with an empty list.")
+        return []
+    return students if isinstance(students, list) else []
+
+
+def valid_cgpa(cgpa):
+    return math.isfinite(cgpa) and 0.0 <= cgpa <= 4.0
 
 
 def save_students(students):
@@ -37,14 +47,19 @@ def find_student(students, student_id):
 def add_student(students):
     print("\n--- Add Student ---")
     student_id = input("Enter student ID: ").strip()
+    if not student_id:
+        print("Student ID cannot be empty.")
+        return
 
-    # Reject duplicate IDs
     if find_student(students, student_id) is not None:
         print("A student with this ID already exists.")
         return
 
     name = input("Enter student name: ").strip()
     department = input("Enter department: ").strip()
+    if not name or not department:
+        print("Name and department cannot be empty.")
+        return
 
     try:
         cgpa = float(input("Enter CGPA (0.0 - 4.0): "))
@@ -53,7 +68,7 @@ def add_student(students):
         return
 
     # CGPA must be between 0.0 and 4.0
-    if cgpa < 0.0 or cgpa > 4.0:
+    if not valid_cgpa(cgpa):
         print("Invalid CGPA. It must be between 0.0 and 4.0.")
         return
 
@@ -114,20 +129,22 @@ def update_student(students):
     new_department = input(
         f"New department (current: {student['department']}): "
     ).strip()
-    if new_department:
-        student["department"] = new_department
 
     new_cgpa = input(f"New CGPA (current: {student['cgpa']}): ").strip()
+    cgpa = student["cgpa"]
     if new_cgpa:
         try:
             cgpa = float(new_cgpa)
         except ValueError:
             print("Invalid CGPA. Update cancelled.")
             return
-        if cgpa < 0.0 or cgpa > 4.0:
+        if not valid_cgpa(cgpa):
             print("Invalid CGPA. It must be between 0.0 and 4.0.")
             return
-        student["cgpa"] = cgpa
+
+    if new_department:
+        student["department"] = new_department
+    student["cgpa"] = cgpa
 
     save_students(students)
     print("Student updated successfully.")
