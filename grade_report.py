@@ -1,7 +1,10 @@
+import math
+
+
 def check_mark(mark):
     if isinstance(mark, bool) or not isinstance(mark, (int, float)):
         raise ValueError("mark must be a number")
-    if mark < 0 or mark > 100:
+    if not math.isfinite(mark) or mark < 0 or mark > 100:
         raise ValueError("mark must be between 0 and 100")
     return float(mark)
 
@@ -39,6 +42,8 @@ def student_report(name, marks):
         if not isinstance(subject, str) or not subject.strip():
             raise ValueError("subject name must not be empty")
         clean_subject = subject.strip()
+        if clean_subject in subjects:
+            raise ValueError("subject name must not repeat")
         clean_mark = check_mark(mark)
         grade, point = grade_and_point(clean_mark)
         subjects[clean_subject] = {

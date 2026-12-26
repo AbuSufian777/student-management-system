@@ -52,6 +52,12 @@ class TestGradeReport(unittest.TestCase):
             student_report("Sufian", {"Math": True})
         with self.assertRaises(ValueError):
             student_report("Sufian", {"": 80})
+        with self.assertRaises(ValueError):
+            student_report("Sufian", {"Math": float("nan")})
+        with self.assertRaises(ValueError):
+            student_report("Sufian", {"Math": float("inf")})
+        with self.assertRaises(ValueError):
+            student_report("Sufian", {"Math": 80, " Math ": 90})
 
 
 if __name__ == "__main__":
