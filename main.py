@@ -23,7 +23,28 @@ def load_students():
     except (json.JSONDecodeError, OSError):
         print("Saved student data could not be read. Starting with an empty list.")
         return []
-    return students if isinstance(students, list) else []
+    if not isinstance(students, list):
+        return []
+    clean_students = []
+    for student in students:
+        if not isinstance(student, dict):
+            continue
+        student_id = student.get("id")
+        name = student.get("name")
+        department = student.get("department")
+        cgpa = student.get("cgpa")
+        if not isinstance(student_id, str) or not student_id.strip():
+            continue
+        if not isinstance(name, str) or not name.strip():
+            continue
+        if not isinstance(department, str) or not department.strip():
+            continue
+        if isinstance(cgpa, bool) or not isinstance(cgpa, (int, float)):
+            continue
+        if not valid_cgpa(cgpa):
+            continue
+        clean_students.append(student)
+    return clean_students
 
 
 def valid_cgpa(cgpa):
