@@ -26,6 +26,7 @@ def load_students():
     if not isinstance(students, list):
         return []
     clean_students = []
+    seen_ids = set()
     for student in students:
         if not isinstance(student, dict):
             continue
@@ -43,7 +44,16 @@ def load_students():
             continue
         if not valid_cgpa(cgpa):
             continue
-        clean_students.append(student)
+        clean_id = student_id.strip()
+        if clean_id in seen_ids:
+            continue
+        seen_ids.add(clean_id)
+        clean_students.append({
+            "id": clean_id,
+            "name": name.strip(),
+            "department": department.strip(),
+            "cgpa": float(cgpa),
+        })
     return clean_students
 
 

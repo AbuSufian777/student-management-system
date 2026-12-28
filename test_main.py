@@ -40,6 +40,24 @@ class LoadStudentsTest(unittest.TestCase):
                 students = load_students()
         self.assertEqual([student["id"] for student in students], ["1"])
 
+    def test_skips_duplicate_ids_and_strips_fields(self):
+        records = [
+            {"id": " 1 ", "name": " Sufian ", "department": " CSE ", "cgpa": 3.75},
+            {"id": "1", "name": "Copy", "department": "CSE", "cgpa": 3.5},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "students.json")
+            with open(path, "w") as file:
+                json.dump(records, file)
+            with patch.object(main, "DATA_FILE", path):
+                students = load_students()
+        self.assertEqual(students, [{
+            "id": "1",
+            "name": "Sufian",
+            "department": "CSE",
+            "cgpa": 3.75,
+        }])
+
 
 if __name__ == "__main__":
     unittest.main()
